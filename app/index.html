@@ -1784,7 +1784,7 @@
 <script>
   // IMPORTANT: when bumping APP_BUILD, also update app/version.json to match,
   // otherwise users on stale-cached HTML won't auto-reload.
-  var APP_BUILD = 'v58-2026-10-10-leaderboard-rpc';
+  var APP_BUILD = 'v59-2026-10-27-scheduler-cap-relearn';
   console.info('[thelatinmass] app-' + APP_BUILD);
 
   // ─── Stale-cache auto-reload ───────────────────────────────────────────
@@ -4045,7 +4045,11 @@
   var FSRS_DECAY = -0.5;
   // FACTOR = 19/81 ≈ 0.2346, derived so that R(t=S, S) = 0.9 exactly
   var FSRS_FACTOR = Math.pow(0.9, 1 / FSRS_DECAY) - 1;
-  var FSRS_MAX_INTERVAL = 365 * 5; // cap at 5 years
+  // Ceiling of 6 months (27 Oct 2026). The default weights come from Anki users learning
+  // every subject; with them a few Easy presses pushed a word 1.4 to 5 years out. A Latin
+  // word should come back at least twice a year. Few cards ever reach the cap, so the daily
+  // workload barely changes.
+  var FSRS_MAX_INTERVAL = 180;
 
   function fsrsClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
@@ -4059,7 +4063,8 @@
 
   function fsrsNextDifficulty(D, rating) {
     var next = D - FSRS_W[6] * (rating - 3);
-    var dInit = fsrsInitDifficulty(3);
+    // FSRS-4.5 mean reversion pulls towards the initial difficulty of an Easy rating, D0(4).
+    var dInit = fsrsInitDifficulty(4);
     return fsrsClamp(FSRS_W[7] * dInit + (1 - FSRS_W[7]) * next, 1, 10);
   }
 
@@ -4127,6 +4132,8 @@
     var prevLapses = prev ? (prev.lapses || 0) : 0;
     var prevS = prev ? (prev.stability || 0) : 0;
     var prevD = prev ? (prev.difficulty || 0) : 0;
+    // Relearning = a graduated card that lapsed (state 3) and is now rated Good or Easy.
+    var relearning = !!prev && prev.state === 3 && prevS > 0 && prevD > 0 && rating >= 3;
 
     var newReps = prevReps + 1;
     var newLapses = prevLapses;
@@ -4145,6 +4152,17 @@
       newState = 1;
       newDays = 0;
       newDue = new Date(now.getTime() + 6 * 60 * 1000);
+    } else if (relearning) {
+      // A card that was forgotten and is graduating again in the same sitting keeps what the
+      // scheduler learned from the miss: FSRS-4.5 short-term stability, S * e^(w17 * (G - 3 + w18)).
+      // Before 27 Oct 2026 this reset to a brand-new card's stability, so Easy straight after a
+      // miss sent the card 15 days out, longer than before it was forgotten.
+      newD = fsrsNextDifficulty(prevD, rating);
+      newS = Math.max(prevS * Math.exp(FSRS_W[17] * (rating - 3 + FSRS_W[18])), 0.1);
+      newState = 2;
+      newDays = fsrsNextInterval(newS);
+      if (applyFuzz) newDays = fsrsFuzzInterval(newDays);
+      newDue = new Date(now.getTime() + newDays * 86400000);
     } else if (rating === 3) {
       newD = prev && prevD > 0 ? fsrsNextDifficulty(prevD, 3) : fsrsInitDifficulty(3);
       newS = fsrsInitStability(3);
