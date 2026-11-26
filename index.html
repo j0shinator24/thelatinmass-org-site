@@ -478,6 +478,12 @@
   }
   .name-row .field { margin-bottom: 18px; }
   .profile-fields-wrap.hidden { display: none; }
+  .more-fields { margin: 4px 0 18px; }
+  .more-fields > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--taupe-dark); list-style: none; }
+  .more-fields > summary::-webkit-details-marker { display: none; }
+  .more-fields > summary::before { content: '+'; font-size: 1rem; color: var(--burgundy); width: 1em; }
+  .more-fields[open] > summary::before { content: '−'; }
+  .more-fields[open] > summary { margin-bottom: 8px; }
   button.primary {
     background: var(--burgundy);
     color: #fff;
@@ -1395,7 +1401,7 @@
       <div class="hero-buttons">
         <a href="./app/" class="cta solid" id="heroContinueBtn" hidden>Continue to study &rarr;</a>
         <a href="#signup" class="cta solid" id="heroSignupBtn">Start free</a>
-        <a href="#funding" class="cta">About the project</a>
+        <a href="#demo" class="cta">Try 5 sample cards</a>
       </div>
     </div>
     <figure class="hero-photo">
@@ -1511,7 +1517,29 @@
     </div>
     <div class="form-card" id="signupCard">
       <form id="signupForm" action="javascript:void(0)" method="post" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required
+                 autocomplete="email"
+                 inputmode="email"
+                 autocapitalize="off"
+                 autocorrect="off"
+                 spellcheck="false"
+                 enterkeyhint="next"
+                 placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="password">Password (8+ characters)</label>
+          <input type="password" id="password" name="password" required minlength="8"
+                 autocomplete="new-password"
+                 autocapitalize="off"
+                 autocorrect="off"
+                 spellcheck="false"
+                 enterkeyhint="go">
+        </div>
         <div class="profile-fields-wrap" id="profileFields">
+          <details class="more-fields">
+          <summary>Tell us more (optional)</summary>
           <div class="name-row">
             <div class="field">
               <label for="firstName">First name</label>
@@ -1542,26 +1570,7 @@
               <option value="">Select country first...</option>
             </select>
           </div>
-        </div>
-        <div class="field">
-          <label for="email">Email</label>
-          <input type="email" id="email" name="email" required
-                 autocomplete="email"
-                 inputmode="email"
-                 autocapitalize="off"
-                 autocorrect="off"
-                 spellcheck="false"
-                 enterkeyhint="next"
-                 placeholder="you@example.com">
-        </div>
-        <div class="field">
-          <label for="password">Password (8+ characters)</label>
-          <input type="password" id="password" name="password" required minlength="8"
-                 autocomplete="new-password"
-                 autocapitalize="off"
-                 autocorrect="off"
-                 spellcheck="false"
-                 enterkeyhint="go">
+          </details>
         </div>
         <button type="submit" class="primary" id="submitBtn">Create account</button>
         <button type="button" class="link" id="signinToggle">Already have an account? Sign in</button>
@@ -1733,7 +1742,7 @@
     <button type="button" class="share-btn" id="shareBtn">Share with your parish</button>
     <a href="#signup" class="share-btn">Create an account</a>
   </div>
-  <nav class="foot-links" aria-label="Guides"><a href="./latin-pronunciation/">How to pronounce the Latin of the Mass</a><a href="./latin-mass-words/">The most common Latin words of the Mass</a></nav>
+  <nav class="foot-links" aria-label="More"><a href="#funding">About the project</a><a href="./latin-pronunciation/">How to pronounce the Latin of the Mass</a><a href="./latin-mass-words/">The most common Latin words of the Mass</a></nav>
   <p class="trust-line">Made in Australia by a Catholic layman who is learning the Mass himself.</p>
   <p style="margin-top:18px">&copy; 2026 thelatinmass.org &middot; Built by a parishioner of Mary Immaculate Annerley, Brisbane</p>
   <p style="margin-top:6px"><a href="mailto:info@thelatinmass.org">info@thelatinmass.org</a></p>
@@ -2066,28 +2075,13 @@
         var ln = (lastNameEl ? lastNameEl.value : '').trim();
         var co = (countryEl ? countryEl.value : '').trim();
         var ad = (archdiocEl ? archdiocEl.value : '').trim();
-        if (!fn) {
-          showMsg('Please enter your first name.', 'error');
-          submitBtn.disabled = false;
-          submitBtn.removeAttribute('aria-busy');
-          inFlight = false;
-          return false;
-        }
-        if (!co) {
-          showMsg('Please select your country.', 'error');
-          submitBtn.disabled = false;
-          submitBtn.removeAttribute('aria-busy');
-          inFlight = false;
-          return false;
-        }
-        if (!ad) {
-          showMsg('Please select your archdiocese.', 'error');
-          submitBtn.disabled = false;
-          submitBtn.removeAttribute('aria-busy');
-          inFlight = false;
-          return false;
-        }
-        profileData = { first_name: fn, last_name: ln, country: co, archdiocese: ad };
+        // Name, country and archdiocese are optional; the app asks for them later if missing.
+        var pd = {};
+        if (fn) pd.first_name = fn;
+        if (ln) pd.last_name = ln;
+        if (co) pd.country = co;
+        if (ad) pd.archdiocese = ad;
+        profileData = Object.keys(pd).length ? pd : null;
       }
 
       var path = mode === 'signup' ? 'signup' : 'token?grant_type=password';
@@ -2275,6 +2269,9 @@
       backLat.textContent = c.latin;
       audioEl.src = c.audio;
       card.classList.remove('flipped');
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', 'Reveal the English for ' + c.latin);
       card.classList.toggle('is-phrase', c.type === 'phrase');
       dotsBox.querySelectorAll('.demo-dot').forEach(function (d, i) {
         d.classList.toggle('active', i === idx);
@@ -2290,7 +2287,13 @@
     }
 
     function flip() {
+      var hadFocus = document.activeElement === card;
       card.classList.add('flipped');
+      // Once turned over the card is no longer a button, so the Play button is not nested inside one.
+      card.removeAttribute('role');
+      card.removeAttribute('tabindex');
+      card.removeAttribute('aria-label');
+      if (hadFocus) playBtn.focus();
       // Play audio on reveal -- the tap was a user gesture so mobile
       // autoplay-restriction is satisfied.
       var p = audioEl.play();
