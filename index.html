@@ -536,7 +536,7 @@
     align-items: center;
     gap: 14px;
     margin: 24px 0 18px;
-    color: var(--taupe);
+    color: var(--taupe-dark);
     font-family: 'Cinzel', serif;
     font-size: 0.62rem;
     letter-spacing: 0.18em;
@@ -794,7 +794,7 @@
     font-size: 0.75rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--taupe);
+    color: var(--taupe-dark);
   }
   .demo-card-back { display: none; padding: 8px 4px; text-align: center; }
   .demo-card.flipped .demo-card-front { display: none; }
@@ -863,6 +863,9 @@
   .demo-dots { display: flex; gap: 8px; }
   .demo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rule); border: 0; padding: 0; cursor: pointer; }
   .demo-dot.active { background: var(--burgundy); }
+  /* Larger tap area for the card buttons, no change to how they look (WCAG 2.5.5). */
+  .demo-dot { position: relative; }
+  .demo-dot::after { content: ''; position: absolute; left: -4px; right: -4px; top: -13px; bottom: -13px; }
   .demo-cta {
     margin-top: 28px;
     text-align: center;
@@ -1476,7 +1479,7 @@
     </div>
     <div class="demo-controls">
       <button type="button" id="demoPrevBtn" aria-label="Previous card">&larr; Prev</button>
-      <div class="demo-dots" id="demoDots" role="tablist" aria-label="Card 1 of 5"></div>
+      <div class="demo-dots" id="demoDots" role="group" aria-label="Choose a card"></div>
       <button type="button" id="demoNextBtn" aria-label="Next card">Next &rarr;</button>
     </div>
     <div class="demo-cta">
@@ -2275,6 +2278,7 @@
       card.classList.toggle('is-phrase', c.type === 'phrase');
       dotsBox.querySelectorAll('.demo-dot').forEach(function (d, i) {
         d.classList.toggle('active', i === idx);
+        if (i === idx) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
       });
       prevBtn.disabled = idx === 0;
       nextBtn.disabled = idx === DEMO.length - 1;

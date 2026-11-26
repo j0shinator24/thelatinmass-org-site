@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://thelatinmass.org/</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-26</lastmod>
     <image:image>
       <image:loc>https://thelatinmass.org/hero.jpg</image:loc>
       <image:title>The Latin Mass App</image:title>
@@ -12,10 +12,10 @@
   </url>
   <url>
     <loc>https://thelatinmass.org/latin-pronunciation/</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-26</lastmod>
   </url>
   <url>
     <loc>https://thelatinmass.org/latin-mass-words/</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-26</lastmod>
   </url>
 </urlset>
