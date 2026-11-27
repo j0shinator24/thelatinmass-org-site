@@ -2526,9 +2526,10 @@
         'Please permanently delete the account associated with this email: ' + email + '.\n\n'
         + '(Sent from the in-app Settings page.)'
       );
-      window.location.href = 'mailto:info@thelatinmass.org?subject=' + subj + '&body=' + body;
+      var addr = 'info' + '@' + 'thelatinmass.org';
+      window.location.href = 'mailto:' + addr + '?subject=' + subj + '&body=' + body;
       setMsg(dangerMsg,
-        'Opened your email app with a pre-filled request to info@thelatinmass.org. '
+        'Opened your email app with a pre-filled request to ' + addr + '. '
         + 'Send it and we will delete your account within 48 hours.',
         'ok'
       );
